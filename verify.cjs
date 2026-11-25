@@ -1,9 +1,13 @@
 const fs=require('node:fs');const vm=require('node:vm');const assert=require('node:assert/strict');
 const elements=new Map();const el=()=>({innerHTML:'',textContent:'',setAttribute(){},classList:{remove(){}}});
 const context={assert,console,structuredClone,localStorage:{getItem:()=>null},location:{hash:'#home'},window:{scrollTo(){},addEventListener(){}},document:{querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},addEventListener(){},title:''}};
-vm.createContext(context);vm.runInContext(fs.readFileSync('dist/app.js','utf8'),context);
+vm.createContext(context);vm.runInContext(fs.readFileSync('dist/trust.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/app.js','utf8'),context);
 vm.runInContext(`
 assert(courses.length===7);
+assert(aboutTrust().includes('P. R. Vijayan'));
+assert(contactSection().includes('tel:+919745032022'));
+location.hash='#about';render();assert($('#app').innerHTML.includes('OUR LEADERSHIP'));
+location.hash='#contact';render();assert($('#app').innerHTML.includes('Gandhidas Padi'));
 assert(home().includes('Your potential.'));
 assert(preschoolPage().includes('A DAY OF DISCOVERY'));
 assert(preschoolPage().includes('What ages can join?'));
@@ -19,4 +23,6 @@ query='no matching course';updateResults();assert($('#results').innerHTML.includ
 let responses=[];addMessage=(text,user,list)=>responses.push({text,user,list});answer('I want solar');assert(responses.at(-1).list[0].id==='solar-installation');
 responses=[];answer('Show me 12 month courses');assert(responses.at(-1).list.length===3);assert(responses.at(-1).list.every(c=>c.duration===12));
 responses=[];answer('What are the fees?');assert(responses.at(-1).text.includes('not yet supplied'));
+responses=[];answer('Who is the chairman?');assert(responses.at(-1).text.includes('P. R. Vijayan'));
+responses=[];answer('What is the address?');assert(responses.at(-1).text.includes('676304'));
 `,context);console.log('Passed: catalogue, detail pages, empty states, HTML escaping, department and duration filtering, adviser matching and unknown fees.');
