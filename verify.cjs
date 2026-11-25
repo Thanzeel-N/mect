@@ -1,0 +1,22 @@
+const fs=require('node:fs');const vm=require('node:vm');const assert=require('node:assert/strict');
+const elements=new Map();const el=()=>({innerHTML:'',textContent:'',setAttribute(){},classList:{remove(){}}});
+const context={assert,console,structuredClone,localStorage:{getItem:()=>null},location:{hash:'#home'},window:{scrollTo(){},addEventListener(){}},document:{querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},addEventListener(){},title:''}};
+vm.createContext(context);vm.runInContext(fs.readFileSync('dist/app.js','utf8'),context);
+vm.runInContext(`
+assert(courses.length===7);
+assert(home().includes('Your potential.'));
+assert(preschoolPage().includes('A DAY OF DISCOVERY'));
+assert(preschoolPage().includes('What ages can join?'));
+location.hash='#preschool';render();assert(document.title==='Preschool | MECT');
+assert($('#app').innerHTML.includes('Little minds.'));
+assert(!$('#app').innerHTML.includes('new-hero'));
+closeDepartments();assert($('#department-menu').hidden===true);
+assert(detail('solar-installation').includes('Solar Installation'));
+assert(detail('missing').includes('Course not found'));
+assert(cards([{...courses[0],name:'<script>bad</script>'}]).includes('&lt;script&gt;'));
+filter='Technical';duration='6';query='';updateResults();assert($('#result-count').textContent.startsWith('3 sample'));
+query='no matching course';updateResults();assert($('#results').innerHTML.includes('No courses match'));
+let responses=[];addMessage=(text,user,list)=>responses.push({text,user,list});answer('I want solar');assert(responses.at(-1).list[0].id==='solar-installation');
+responses=[];answer('Show me 12 month courses');assert(responses.at(-1).list.length===3);assert(responses.at(-1).list.every(c=>c.duration===12));
+responses=[];answer('What are the fees?');assert(responses.at(-1).text.includes('not yet supplied'));
+`,context);console.log('Passed: catalogue, detail pages, empty states, HTML escaping, department and duration filtering, adviser matching and unknown fees.');
