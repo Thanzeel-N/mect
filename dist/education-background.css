@@ -1,0 +1,22 @@
+/* Graph paper and quiet education doodles, inspired by the supplied reference. */
+body {
+  background-color: #fff;
+  background-image:
+    url('assets/education-pattern.svg'),
+    linear-gradient(rgba(156, 163, 166, .12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(156, 163, 166, .12) 1px, transparent 1px),
+    linear-gradient(rgba(156, 163, 166, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(156, 163, 166, .055) 1px, transparent 1px);
+  background-size: 1440px 900px, 72px 72px, 72px 72px, 18px 18px, 18px 18px;
+  background-position: center top;
+}
+header { background-color: rgba(255, 255, 255, .94); }
+.department-section, .course-section { background-color: rgba(242, 248, 247, .7); }
+.preschool-page { background-color: rgba(252, 254, 249, .72); }
+footer { background-color: rgba(242, 247, 245, .85); }
+@media (max-width: 700px) {
+  body { background-size: 900px 720px, 72px 72px, 72px 72px, 18px 18px, 18px 18px; }
+}
+@media print {
+  body { background: #fff; }
+}

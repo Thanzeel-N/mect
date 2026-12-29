@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'staff/portal.css' %}">{% endblock %}
+{% block branding %}<a class="brand" href="{% url 'admin:index' %}">
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round"><rect width="36" height="36" rx="10" fill="#007982" stroke="none"/><path d="M5 15l13-6 13 6-13 6zM10 18v6q8 6 16 0v-6M30 15v9"/></svg>
+MECT Edupark</a>{% endblock %}
+{% block welcome-msg %}<strong>{% firstof user.get_short_name user.get_username %}</strong>{% endblock %}
+{% block userlinks %}
+<a href="http://127.0.0.1:3000/" target="_blank" rel="noopener">View website ↗</a>
+<form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+{% endblock %}
+{% block dark-mode-vars %}{% endblock %}

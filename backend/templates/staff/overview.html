@@ -1,0 +1,41 @@
+{% extends "admin/base_site.html" %}
+{% load overview %}
+{% block bodyclass %}portal{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% overview user as data %}
+<div class="row heading"><div><small>STAFF PORTAL</small><h1>Dashboard</h1></div>
+{% if perms.catalog.add_course %}<a class="action" href="{% url 'admin:catalog_course_add' %}">+ Add course</a>{% endif %}</div>
+{% if data.courses != None %}
+<div class="metrics">
+  <article>Published courses<strong>{{ data.published }} <span>of {{ data.courses|length }}</span></strong></article>
+  <article>Available seats<strong>{% if data.confirmed %}{{ data.available }} <span>of {{ data.capacity }}</span>{% else %}—{% endif %}</strong></article>
+  <article>Courses with seat counts<strong>{{ data.confirmed }} <span>of {{ data.published }} published</span></strong></article>
+</div>
+{% endif %}
+<div class="workspace">
+{% if data.courses != None %}
+<section><div class="row"><h2>Course availability</h2><a href="{% url 'admin:catalog_course_changelist' %}">View all →</a></div>
+{% for course in data.courses %}
+<a class="course" href="{% url 'admin:catalog_course_change' course.pk %}"><div>{{ course.name }}<span>{{ course.department }}</span></div>
+{% if course.is_published %}<span class="badge live">Published</span>{% else %}<span class="badge">Draft</span>{% endif %}
+<div class="seats">{% if course.total_seats == None %}Seats unset{% elif not course.available_seats %}Full{% else %}{{ course.available_seats }} of {{ course.total_seats }} open{% endif %} ›</div></a>
+{% empty %}<p>Add a course to start your catalogue.</p>{% endfor %}
+</section>
+{% endif %}
+<aside>
+{% if perms.catalog.view_announcement or perms.catalog.change_announcement or perms.catalog.add_announcement %}
+<section><h2>Announcements</h2>
+{% if perms.catalog.view_announcement or perms.catalog.change_announcement %}
+{% if data.notices %}<small>LIVE NOW</small>{% for notice in data.notices %}<p>{{ notice.message }}</p>{% endfor %}{% else %}<p>No announcement is showing on the website.</p>{% endif %}
+{% endif %}
+{% if perms.catalog.add_announcement %}<a class="action" href="{% url 'admin:catalog_announcement_add' %}">+ New announcement</a>{% endif %}
+{% if perms.catalog.view_announcement or perms.catalog.change_announcement %}<a class="more" href="{% url 'admin:catalog_announcement_changelist' %}">Manage announcements →</a>{% endif %}</section>
+{% endif %}
+<section><h2>Staff settings</h2>
+{% for app in app_list %}{% if app.app_label != 'catalog' %}{% for model in app.models %}<a class="more" href="{{ model.admin_url }}">{{ model.name }} →</a>{% endfor %}{% endif %}{% endfor %}
+<a class="more" href="{% url 'admin:password_change' %}">Change password →</a></section>
+</aside></div>
+{% endblock %}

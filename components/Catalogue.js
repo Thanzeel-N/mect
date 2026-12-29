@@ -1,0 +1,9 @@
+'use client';
+import {useState} from 'react';
+import {departments} from '../lib/departments';
+import {CourseCard} from './Shared';
+export default function Catalogue({courses,initialDepartment='All'}){
+ const [department,setDepartment]=useState(initialDepartment),[query,setQuery]=useState(''),[duration,setDuration]=useState('all');
+ const results=courses.filter(c=>(department==='All'||c.department===department)&&(duration==='all'||String(c.duration)===duration)&&`${c.name} ${c.description} ${c.department}`.toLowerCase().includes(query.toLowerCase().trim()));
+ return <section className="section container catalogue"><div className="search-row"><label>Find a programme<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your interests…"/></label><label>Duration<select aria-label="Duration" value={duration} onChange={e=>setDuration(e.target.value)}><option value="all">All durations</option>{[...new Set(courses.map(c=>c.duration))].sort((a,b)=>a-b).map(months=><option key={months} value={months}>{months} months</option>)}</select></label></div><div className="filter-row" aria-label="Filter by department">{[{id:'All',name:'All programmes'},...departments].map(d=><button key={d.id} aria-pressed={department===d.id} onClick={()=>setDepartment(d.id)}>{d.name}</button>)}</div><p className="result-count" role="status">{results.length} {results.length===1?'programme':'programmes'} found</p><div className="course-grid">{results.map(c=><CourseCard key={c.id} course={c}/>)}</div>{!results.length&&<div className="empty-state"><h2>A different direction?</h2><p>No programmes match these filters. Try another interest or see the complete catalogue.</p><button className="button" onClick={()=>{setQuery('');setDepartment('All');setDuration('all')}}>Reset filters ↗</button></div>}<p className="fine-print">Illustrative programmes. Final syllabus, eligibility, fees and availability must be confirmed with MECT.</p></section>
+}
